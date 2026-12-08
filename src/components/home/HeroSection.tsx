@@ -21,13 +21,13 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenBookModal }) => 
 
       <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 text-center z-10">
         {/* Top Tagline Pill */}
-        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-slate-900/80 border border-teal-accent/30 text-xs font-semibold uppercase tracking-wider text-teal-accent shadow-[0_0_20px_-3px_rgba(0,245,212,0.25)] mb-8 sm:mb-10 backdrop-blur-md">
-          <Sparkles className="w-3.5 h-3.5" />
+        <div className="inline-flex items-center gap-2 px-3.5 sm:px-4 py-1.5 rounded-full bg-slate-900/80 border border-teal-accent/30 text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-teal-accent shadow-[0_0_20px_-3px_rgba(0,245,212,0.25)] mb-7 sm:mb-10 backdrop-blur-md">
+          <Sparkles className="w-3.5 h-3.5 shrink-0" />
           <span>{COMPANY_INFO.tagline}</span>
         </div>
 
         {/* Large Focused Hero Headline — Main Visual Centerpiece */}
-        <h1 className="text-5xl sm:text-7xl lg:text-8xl font-extrabold tracking-[-0.03em] text-white font-display leading-[1.05] sm:leading-[1.04] max-w-5xl mx-auto">
+        <h1 className="text-4xl sm:text-7xl lg:text-8xl font-extrabold tracking-[-0.03em] text-white font-display leading-[1.08] sm:leading-[1.04] max-w-5xl mx-auto">
           Transform Your Business with{' '}
           <span className="text-transparent bg-clip-text bg-gradient-to-r from-teal-accent via-cyan-300 to-sky-400">
             Intelligent Technology.
