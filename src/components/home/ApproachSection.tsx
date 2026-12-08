@@ -1,106 +1,174 @@
-import React from 'react';
-import { motion } from 'framer-motion';
-import { SectionHeading } from '../common/SectionHeading';
-import { Compass, Lightbulb, Code2, Rocket, ArrowRight } from 'lucide-react';
+import React, { useRef, useState } from 'react';
+import { motion, useScroll, useSpring, useMotionValueEvent } from 'framer-motion';
 
 export const ApproachSection: React.FC = () => {
+  const sectionRef = useRef<HTMLElement>(null);
+  const [activePhase, setActivePhase] = useState(0);
+
   const steps = [
     {
       number: '01',
-      title: 'Discover',
-      icon: <Compass className="w-6 h-6 text-teal-accent" />,
-      initial: { opacity: 0, x: -70, y: 0 }, // Move side from left
+      title: 'Listen',
+      description: 'You show us how it works today, including the messy parts.',
+      threshold: 0.05,
     },
     {
       number: '02',
-      title: 'Strategize',
-      icon: <Lightbulb className="w-6 h-6 text-cyan-accent" />,
-      initial: { opacity: 0, x: 0, y: -60 }, // Pull down from top
+      title: 'Design',
+      description: 'We design the screens first, so you see it before it is built.',
+      threshold: 0.32,
     },
     {
       number: '03',
       title: 'Build',
-      icon: <Code2 className="w-6 h-6 text-sky-400" />,
-      initial: { opacity: 0, x: 0, y: 60 }, // Pull up from bottom
+      description: 'Short cycles. You see tangible progress every week.',
+      threshold: 0.58,
     },
     {
       number: '04',
-      title: 'Launch & Support',
-      icon: <Rocket className="w-6 h-6 text-teal-accent" />,
-      initial: { opacity: 0, x: 70, y: 0 }, // Move side from right
+      title: 'Launch',
+      description: 'We go live, watch it in real use, and keep improving it.',
+      threshold: 0.82,
     },
   ];
 
+  // Scroll-driven progress across the section
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ['start 75%', 'end 55%'],
+  });
+
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 120,
+    damping: 24,
+    restDelta: 0.001,
+  });
+
+  useMotionValueEvent(scrollYProgress, 'change', (latest) => {
+    let current = -1;
+    for (let i = 0; i < steps.length; i++) {
+      if (latest >= steps[i].threshold) {
+        current = i;
+      }
+    }
+    setActivePhase(current);
+  });
+
   return (
-    <section className="relative py-24 sm:py-32 bg-[#05070e] overflow-hidden">
-      {/* Background ambient lighting */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-4xl h-80 bg-teal-accent/[0.04] blur-3xl pointer-events-none" />
+    <section
+      ref={sectionRef}
+      className="relative py-28 sm:py-36 bg-[#05070e] overflow-hidden"
+    >
+      {/* Subtle background ambient glow */}
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-5xl h-72 bg-teal-accent/[0.04] blur-3xl pointer-events-none" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        {/* Section Heading — Pull Down Animation */}
+        {/* Top Header Row matching Reference Layout */}
         <motion.div
-          initial={{ opacity: 0, y: -40 }}
+          initial={{ opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.3 }}
-          transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+          className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-16 sm:mb-20"
         >
-          <SectionHeading
-            badge="How We Work"
-            title="How We Work"
-            className="mb-14 sm:mb-20 text-center"
-          />
+          <h2 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold font-display text-white tracking-tight leading-none">
+            How we{' '}
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-teal-accent via-cyan-300 to-sky-400">
+              work.
+            </span>
+          </h2>
+
+          <p className="text-sm sm:text-base text-slate-400 max-w-md leading-relaxed">
+            A clear plan, steady progress, and a dedicated team you can reach at every step.
+          </p>
         </motion.div>
 
-        {/* 4 Steps Visual Progression with Connecting Line */}
+        {/* Horizontal Timeline Track + 4 Phases */}
         <div className="relative">
-          {/* Subtle Horizontal Connecting Line (Desktop) with ScaleX reveal */}
-          <motion.div
-            initial={{ scaleX: 0, opacity: 0 }}
-            whileInView={{ scaleX: 1, opacity: 1 }}
-            viewport={{ once: true, amount: 0.3 }}
-            transition={{ duration: 1, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
-            className="hidden lg:block absolute top-1/2 left-12 right-12 h-px bg-gradient-to-r from-transparent via-teal-accent/25 to-transparent -translate-y-10 z-0 pointer-events-none origin-left"
-          />
+          {/* Desktop Horizontal Track Line (Base + Scroll-Driven Glow Line) */}
+          <div className="hidden lg:block relative h-[2px] w-full bg-white/[0.1] mb-10">
+            {/* Scroll-Driven Glowing Progress Line */}
+            <motion.div
+              style={{ scaleX: smoothProgress }}
+              className="absolute inset-y-0 left-0 right-0 origin-left bg-gradient-to-r from-teal-accent via-cyan-400 to-teal-accent shadow-[0_0_16px_rgba(0,245,212,0.85)]"
+            />
+          </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 relative z-10">
-            {steps.map((step, index) => (
-              <motion.div
-                key={step.number}
-                initial={step.initial}
-                whileInView={{ opacity: 1, x: 0, y: 0 }}
-                viewport={{ once: true, amount: 0.2 }}
-                transition={{
-                  duration: 0.75,
-                  delay: index * 0.1,
-                  ease: [0.22, 1, 0.36, 1],
-                }}
-                className="group relative rounded-3xl p-8 bg-[#0b1222]/85 border border-white/[0.08] hover:border-teal-accent/40 transition-all duration-300 backdrop-blur-md flex flex-col justify-between hover:shadow-[0_12px_30px_-10px_rgba(0,245,212,0.18)]"
-              >
-                <div>
-                  {/* Step Number & Icon Header */}
-                  <div className="flex items-center justify-between mb-8">
-                    <div className="w-14 h-14 rounded-2xl bg-slate-900 border border-white/10 group-hover:border-teal-accent/40 flex items-center justify-center transition-colors shadow-inner">
-                      {step.icon}
-                    </div>
-                    <span className="font-mono text-3xl font-extrabold text-slate-600 group-hover:text-teal-accent/90 transition-colors">
-                      {step.number}
-                    </span>
+          {/* 4-Column Phases Grid */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 lg:gap-8 relative">
+            {steps.map((step, index) => {
+              const isReached = activePhase >= index;
+              const isCurrent = activePhase === index;
+
+              return (
+                <motion.div
+                  key={step.number}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.2 }}
+                  transition={{
+                    duration: 0.6,
+                    delay: index * 0.08,
+                    ease: [0.22, 1, 0.36, 1],
+                  }}
+                  className="relative"
+                >
+                  {/* Desktop Node Dot sitting directly on the Horizontal Line */}
+                  <div
+                    className={`hidden lg:flex items-center justify-center absolute -top-[47px] left-0 w-3.5 h-3.5 rounded-full border-2 transition-all duration-500 ${
+                      isReached
+                        ? 'border-teal-accent bg-[#05070e] shadow-[0_0_14px_#00f5d4] scale-110'
+                        : 'border-white/30 bg-[#05070e]'
+                    }`}
+                  >
+                    {isCurrent && (
+                      <span className="w-1.5 h-1.5 rounded-full bg-teal-accent animate-pulse" />
+                    )}
                   </div>
 
-                  {/* Clean Step Title Only — NO lengthy descriptions */}
-                  <h3 className="text-2xl font-bold font-display text-white group-hover:text-teal-accent transition-colors">
+                  {/* Mobile/Tablet Node Indicator */}
+                  <div className="flex lg:hidden items-center gap-3 mb-4">
+                    <div
+                      className={`w-3 h-3 rounded-full border-2 transition-all duration-300 ${
+                        isReached
+                          ? 'border-teal-accent bg-[#05070e] shadow-[0_0_12px_#00f5d4]'
+                          : 'border-white/30 bg-[#05070e]'
+                      }`}
+                    />
+                    <div
+                      className={`h-[2px] flex-1 transition-all duration-500 ${
+                        isReached
+                          ? 'bg-gradient-to-r from-teal-accent to-cyan-400/30 shadow-[0_0_10px_rgba(0,245,212,0.5)]'
+                          : 'bg-white/10'
+                      }`}
+                    />
+                  </div>
+
+                  {/* Phase Number */}
+                  <span
+                    className={`block font-mono text-xs font-semibold tracking-wider mb-3 transition-colors duration-300 ${
+                      isReached ? 'text-teal-accent' : 'text-slate-500'
+                    }`}
+                  >
+                    {step.number}
+                  </span>
+
+                  {/* Phase Title */}
+                  <h3
+                    className={`text-2xl sm:text-3xl font-bold font-display mb-3 tracking-tight transition-colors duration-300 ${
+                      isReached ? 'text-white' : 'text-slate-300'
+                    }`}
+                  >
                     {step.title}
                   </h3>
-                </div>
 
-                {/* Micro Indicator Arrow for Flow */}
-                {index < steps.length - 1 && (
-                  <div className="hidden lg:flex justify-end pt-4 opacity-30 group-hover:opacity-100 transition-opacity">
-                    <ArrowRight className="w-4 h-4 text-teal-accent" />
-                  </div>
-                )}
-              </motion.div>
-            ))}
+                  {/* Phase Description */}
+                  <p className="text-sm text-slate-400 leading-relaxed max-w-xs">
+                    {step.description}
+                  </p>
+                </motion.div>
+              );
+            })}
           </div>
         </div>
       </div>
